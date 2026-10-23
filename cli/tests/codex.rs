@@ -57,6 +57,8 @@ fn run(daemon: &Daemon, args: &[&str], stdin: &[u8]) -> std::process::Output {
     let mut child = Command::new(canvas_bin())
         .args(args)
         .env_remove("CLAUDE_CODE_SESSION_ID")
+        // Run from a Wheel pane the hooks would print nothing; test them as outside one.
+        .env_remove("WHEEL_ENV")
         .env("CODEX_THREAD_ID", "abc")
         .env("CANVAS_SOCKET", &daemon.socket)
         .env("CANVAS_DATA_DIR", daemon.socket.parent().unwrap())

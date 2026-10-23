@@ -285,9 +285,12 @@ beside the terminal all day.
   `launchctl` on the agent as installed.
   `canvas hook session-start|session-end` reads Claude Code hook JSON on
   stdin and ends a session (a no-op for one that never posted); `session-start`
-  registers nothing and always prints the composed instructions to stdout (Claude Code
-  adds SessionStart stdout to the session's context). A session exists in
-  canvasd only once its first `canvas post` creates it, so one that never posts
+  registers nothing and prints the composed instructions to stdout (Claude Code
+  adds SessionStart stdout to the session's context). Inside a Wheel pane
+  (`WHEEL_ENV=1`) `session-start` and `prompt` print nothing and log
+  `skipped=wheel`: Wheel's own brief sends visuals to its artifact panes. A
+  session exists in canvasd only once its first `canvas post` creates it, so one
+  that never posts
   never appears in Canvas; there is no session-registration route.
   `canvas hook prompt` (the plugin's UserPromptSubmit hook, `cli/src/stop.rs`)
   reads the transcript's last finished turn and, when a trigger the reminders in

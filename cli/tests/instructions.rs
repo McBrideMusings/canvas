@@ -50,6 +50,8 @@ fn canvas(d: &Dirs, args: &[&str], stdin: &[u8]) -> Output {
     let mut child = Command::new(canvas_bin())
         .args(args)
         .current_dir(&d.outside)
+        // Run from a Wheel pane the hooks would print nothing; test them as outside one.
+        .env_remove("WHEEL_ENV")
         .env("CANVAS_DATA_DIR", &d.data)
         // Nothing listens here: the hooks must not need canvasd.
         .env("CANVAS_SOCKET", d.base.join("no-canvasd.sock"))

@@ -61,6 +61,8 @@ fn run(dir: &Path, args: &[&str], stdin: &[u8]) -> Output {
         .env("CANVAS_DATA_DIR", dir)
         .env("CANVAS_SOCKET", dir.join("canvasd.sock"))
         .env("CLAUDE_CODE_SESSION_ID", "logs-test")
+        // Run from a Wheel pane the hooks would print nothing; test them as outside one.
+        .env_remove("WHEEL_ENV")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

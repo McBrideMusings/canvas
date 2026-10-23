@@ -34,7 +34,8 @@ pub struct HookRun {
 /// Runs `event`. Its output is the composed instructions on every
 /// `session-start` (Claude Code adds SessionStart stdout to the session's
 /// context, including the times it re-fires after compaction), the reminder
-/// or nothing for `prompt`, and nothing for `session-end`. It registers
+/// or nothing for `prompt`, and nothing for `session-end`. Inside a Wheel
+/// pane (`WHEEL_ENV=1`) `session-start` and `prompt` print nothing. It registers
 /// nothing: the daemon creates a session when its first `canvas post`
 /// arrives, so a session that never posts never shows up in Canvas.
 pub fn run(event: &str, adapter: &dyn AgentAdapter) -> HookRun {
@@ -48,6 +49,17 @@ fn dispatch(
     adapter: &dyn AgentAdapter,
     fields: &mut Vec<(&'static str, String)>,
 ) -> Result<Option<String>, Box<dyn std::error::Error>> {
+    // A Wheel pane shows visuals in its own artifact panes; Canvas
+    // instructions there would send the agent to a second window.
+    if matches!(event, "session-start" | "prompt")
+        && std::env::var("WHEEL_ENV").as_deref() == Ok("1")
+    {
+        if let Ok(input) = read_input(adapter) {
+            fields.push(("session", input.session_id));
+        }
+        fields.push(("skipped", "wheel".to_string()));
+        return Ok(None);
+    }
     match event {
         "session-start" => {
             // Unreadable stdin still gets the built-in and the person's

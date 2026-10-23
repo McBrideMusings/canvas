@@ -63,7 +63,9 @@ Step 4 registers this checkout as a local plugin marketplace and installs
 ## Using it
 
 A new Claude Code session gets posting instructions from the plugin's SessionStart
-hook, and agents post on their own when a turn has something worth showing. To
+hook, and agents post on their own when a turn has something worth showing. A
+session running in a Wheel pane gets no Canvas instructions; Wheel's artifact
+panes take that role there. To
 post by hand from inside a session's shell:
 
 ```sh
